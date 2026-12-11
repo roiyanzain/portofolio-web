@@ -1,0 +1,77 @@
+---
+title: 'Meridian'
+summary: 'A design system for a product with three front-ends, four teams and no shared language.'
+type: 'Design system'
+platform: 'Web · iOS · Android'
+role: 'Lead designer & developer'
+team: 'Me + two engineers'
+year: '2026'
+duration: '14 weeks'
+stack: ['Figma Variables', 'TypeScript', 'React', 'Flutter', 'Storybook']
+outcome: '40 components and 128 tokens in one source of truth. Handoff went from days to hours.'
+order: 1
+sample: true
+links: []
+---
+
+import Decision from '../../components/mdx/Decision.astro';
+import Spec from '../../components/mdx/Spec.astro';
+import Figure from '../../components/Figure.astro';
+
+The web app shipped on a Tuesday. The iPad build shipped three weeks later with slightly rounder buttons. Nobody filed a bug, because nothing was broken — everything was just _almost_ right, three times over.
+
+<Figure slug="meridian" i={2} ratio="16 / 10" label="Button audit — three products" hint="src/assets/work/meridian/02.avif" caption="Fig. 2 — The same primary button in three products: three radii, two weights, one brand." />
+
+## Context
+
+Meridian started as a scheduling tool for clinics and grew into three clients: a browser app for reception, an iPad app for the consulting room, and a phone app for rounds. Each front-end was maintained by a different team, and each team had quietly re-solved the same problems — a button, a time picker, a way to say "this patient is late".
+
+By the time I joined, the disagreement was not about taste. It was about cost: every change to a shared pattern had to be made three times, in three codebases, across four teams.
+
+## Constraints
+
+- **Two frameworks, one brand.** Flutter and React have different primitives. Forcing pixel parity would have produced worse native behaviour on both.
+- **No big-bang migration.** The product was live in 60 clinics. We could not stop shipping for a rewrite.
+- **Four teams, four appetites.** Whatever I built had to be adoptable in one screen of documentation, not a six-week onboarding.
+
+## Process
+
+I spent the first ten days reading the codebases instead of drawing. I counted what already existed: 34 button variants, eleven spacing values, six shades of what everyone called "grey". Then I asked two engineers from each team one question — what do you copy from when you build something new?
+
+The answer was never Figma. It was the nearest existing component.
+
+## Decisions
+
+<Decision n="01" title="Tokens before components" tradeoff="a slow first month where nothing visible shipped">
+I defined the primitives first — colour, spacing, radius, type — and shipped them as a typed package rather than a Figma library. Components could come later; the numbers could not, because the drift started in the numbers. Designers got the same values as a Figma variable collection generated from the same JSON.
+</Decision>
+
+<Decision n="02" title="Native behaviour beats pixel parity" tradeoff="two screenshots that never match exactly">
+The iOS date picker is the iOS date picker. We documented the _intent_ of each component — size, hierarchy, states — and let each platform implement it idiomatically. Review compared intent, not pixels, which ended a recurring monthly argument in one meeting.
+</Decision>
+
+<Decision n="03" title="Adopt by deleting" tradeoff="some old screens stayed ugly longer than I wanted">
+Instead of asking teams to migrate, I made the old patterns fail loudly: deprecated props threw a console warning with the replacement written into the message. Adoption happened whenever an engineer touched a file anyway. No project plan, no deadline, no resentment.
+</Decision>
+
+## The system
+
+<Figure slug="meridian" i={3} ratio="16 / 10" label="Token pipeline" hint="src/assets/work/meridian/03.avif" caption="Fig. 3 — One JSON file, two generators, no hand-editing." />
+
+<Spec caption="Fig. 4 — The contract, as shipped" items={[["Typeface","Instrument Sans, JetBrains Mono"],["Scale","1.25 ratio, fluid via clamp()"],["Space","4 px base, 24 px gutter"],["Radius","2 px, no exceptions"],["Colour","3 neutrals, 1 accent, 12 semantic roles"],["Motion","120–200 ms, ease-out, no bounce"]]} />
+
+## Build notes
+
+The token pipeline is the part I would not compromise on: one JSON file, two generators — CSS custom properties for the web, a generated Dart class for Flutter. Figma variables are exported from the same source, so the design file and the repo cannot disagree without CI noticing.
+
+The hard part was not the pipeline. It was the review ritual: every new component needs a written intent, a state table and a screenshot of its failure states — empty, loading, error. Those are what people actually see when things go wrong, and they were missing from all 34 original buttons.
+
+## Outcome
+
+Forty components and 128 tokens replaced 34 button variants and eleven spacing values. Handoff stopped being a meeting: a designer points at a token name, an engineer imports it. Time from "design approved" to "in review" went from roughly three days to a few hours across the four teams.
+
+## Reflection
+
+A design system is a maintenance promise, not a component count. The number I watch now is how many components get deleted each quarter because the product no longer needs them.
+
+**Code** — available on request; the repository belongs to the client.

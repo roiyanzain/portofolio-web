@@ -1,0 +1,101 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Figure from '../../components/Figure.astro';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: { entry, previous: entries[index - 1], next: entries[index + 1] },
+  }));
+}
+
+const { entry, previous, next } = Astro.props;
+const project = entry.data;
+const { Content } = await render(entry);
+
+const meta: [string, string][] = [
+  ['Role', project.role],
+  ['Team', project.team ?? 'Solo'],
+  ['Year', project.year],
+  ['Platform', project.platform],
+  ['Duration', project.duration ?? '—'],
+  ['Stack', project.stack.join(', ') || '—'],
+];
+---
+
+<BaseLayout title={project.title} description={project.summary}>
+  <article class="case">
+    <header class="case__head">
+      <div class="shell">
+        <nav class="mono case__crumb" aria-label="Breadcrumb">
+          <a class="link" href="/work/">Work</a>
+          <span aria-hidden="true">/</span>
+          <span>{project.type}</span>
+        </nav>
+        <h1 class="case__title">{project.title}</h1>
+        <p class="case__summary">{project.summary}</p>
+        {
+          project.sample && (
+            <p class="notice mono">
+              † Sample case study — structure and copy are placeholders for a real project.
+            </p>
+          )
+        }
+        <dl class="meta">
+          {
+            meta.map(([label, value]) => (
+              <div class="meta__row">
+                <dt class="mono">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+          {
+            project.links.length > 0 && (
+              <div class="meta__row">
+                <dt class="mono">Links</dt>
+                <dd>
+                  {project.links.map((link, index) => (
+                    <>
+                      {index > 0 && <span aria-hidden="true"> · </span>}
+                      <a class="link" href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label} ↗
+                      </a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </div>
+    </header>
+
+    <div class="shell case__hero">
+      <Figure
+        slug={entry.id}
+        i={1}
+        alt={`${project.title} — main screen`}
+        ratio="16 / 9"
+        label={`${project.title} — main screen`}
+        eager
+      />
+    </div>
+
+    <div class="shell case__body">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <footer class="shell case__foot">
+      <div class="case__pager">
+        {previous ? <a href={`/work/${previous.id}/`}>← {previous.data.title}</a> : <span />}
+        {next ? <a href={`/work/${next.id}/`}>{next.data.title} →</a> : <span />}
+      </div>
+    </footer>
+  </article>
+</BaseLayout>

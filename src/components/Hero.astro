@@ -1,0 +1,305 @@
+---
+import { getCollection } from 'astro:content';
+import Figure from './Figure.astro';
+import { site } from '../data/site';
+import { portraitImage } from '../lib/media';
+import '../styles/hero.css';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const deck = work.slice(0, 3);
+const portrait = portraitImage();
+
+const first = [...'Roiyan'.toUpperCase()];
+const last = [...'Rofiif'.toUpperCase()];
+
+const notes = [
+  'Design the flow first. The screens are downstream.',
+  'If it needs a manual, the interface is the manual.',
+  'Build it small, then let the build argue back.',
+];
+---
+
+<section class="ah" data-ah data-notes={JSON.stringify(notes)}>
+  <!-- Lightweight splash: CSS circle reveal, no heavy SVG -->
+  <div class="ah__splash" data-ah-splash aria-hidden="true">
+    <div class="ah__splash-ring"></div>
+    <p class="mono ah__splash-note">Setting the page</p>
+  </div>
+
+  <div class="ah__wrap">
+    <div class="ah__top">
+      <p class="mono ah__roles">
+        <span>{site.role}</span>
+        <span aria-hidden="true">/</span>
+        <span>{site.location}</span>
+      </p>
+      <p class="mono ah__meta">Portfolio — 2026</p>
+    </div>
+
+    <div class="ah__stage" data-ah-stage>
+      <!-- Giant two-line name: ROIYAN (lime) / ROFIFF (white) -->
+      <h1 class="ah__name ah__name-base" aria-label={site.fullName}>
+        <span class="ah__first">
+          {first.map((letter, index) => (
+            <span class="ah__lm">
+              <span class="ah__l" style={{ '--i': index }}>{letter}</span>
+            </span>
+          ))}
+        </span>
+        <span class="ah__last">
+          {last.map((letter, index) => (
+            <span class="ah__lm">
+              <span class="ah__l" style={{ '--i': index + 4 }}>{letter}</span>
+            </span>
+          ))}
+        </span>
+      </h1>
+
+      <!-- Spotlight ink layer: outlined type revealed under pointer -->
+      <div class="ah__name-ink" aria-hidden="true">
+        <div class="ah__name ah__name--static">
+          <span class="ah__first">
+            {first.map((letter) => (
+              <span class="ah__lm">
+                <span class="ah__l">{letter}</span>
+              </span>
+            ))}
+          </span>
+          <span class="ah__last">
+            {last.map((letter) => (
+              <span class="ah__lm">
+                <span class="ah__l">{letter}</span>
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+
+      <!-- Portrait with lazy loading -->
+      <div class="ah__portrait">
+        <span class="ah__sticker" aria-hidden="true">✦</span>
+        <Figure
+          src={portrait}
+          alt={`${site.fullName}, ${site.role}`}
+          ratio="4 / 5"
+          label="Portrait"
+          hint="src/assets/portrait.jpg"
+          reveal={false}
+          eager={false}
+        />
+      </div>
+
+      <!-- Introduction -->
+      <div class="ah__intro">
+        <p class="mono ah__intro-roles">
+          <span>UI/UX</span>
+          <span aria-hidden="true">/</span>
+          <span>Visual</span>
+          <span aria-hidden="true">/</span>
+          <span>Build</span>
+        </p>
+        <p class="ah__headline">Designer with <em>an engineer's</em> mindset.</p>
+        <span class="ah__rule" aria-hidden="true"></span>
+        <p class="ah__desc">
+          I design the flow, then build the front end. Creative design, digital marketing and
+          informatics engineering — one person on both sides of the handoff.
+        </p>
+        <div class="ah__actions">
+          <a class="cta" href="#work">See the work <span aria-hidden="true">↓</span></a>
+          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="link" href="/resume/">Resume →</a>
+        </div>
+        <ul class="ah__socials" aria-label="Social links">
+          {
+            site.socials.map((item) => (
+              <li>
+                <a class="link mono" href={item.href} target="_blank" rel="me noopener noreferrer">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Case-study deck (simplified rotation) -->
+      <div class="ah__deck" data-ah-deck role="group" aria-label="Selected case studies">
+        {
+          deck.map((entry, index) => (
+            <a class="ah__card" href={`/work/${entry.id}/`} data-ah-card data-index={index}>
+              <span class="mono ah__card-label">
+                {entry.data.type} — {entry.data.year}
+              </span>
+              <span class="ah__card-title">{entry.data.title}</span>
+              <span class="ah__card-outcome">{entry.data.outcome}</span>
+              <span class="ah__card-foot">
+                <span class="mono">0{index + 1} / 0{deck.length}</span>
+                <span class="ah__card-go" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Self-writing note -->
+      <div class="ah__note">
+        <div class="ah__note-head">
+          <span class="mono">Note to the next project</span>
+          <span class="ah__stamp" aria-hidden="true">RZ</span>
+        </div>
+        <p class="ah__note-text"><span data-ah-type>{notes[0]}</span><span class="ah__caret" aria-hidden="true"></span></p>
+        <div class="ah__note-foot mono">
+          <span data-ah-count>01 / 03</span>
+          <span>Signed, Roiyan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const hero = document.querySelector<HTMLElement>('[data-ah]');
+    if (!hero) return;
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  // --- Splash: release on click, key, or 3.5s (faster than before) ---
+  const splash = hero.querySelector<HTMLElement>('[data-ah-splash]');
+  if (splash) {
+    const release = () => splash.classList.add('is-skipped');
+    splash.addEventListener('click', release, { once: true });
+    window.addEventListener('keydown', release, { once: true });
+    window.setTimeout(release, 3500);
+  }
+
+  // --- Spotlight cursor: outline name under pointer (original, stable) ---
+  const stage = hero.querySelector<HTMLElement>('[data-ah-stage]');
+
+  if (stage && fine.matches && !reduce.matches && window.innerWidth >= 1024) {
+    const ink = 170;
+    let open = false;
+
+    const close = () => {
+      stage.style.setProperty('--sr', '0px');
+      open = false;
+    };
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!fine.matches || window.innerWidth < 1024) return;
+
+      const box = stage.getBoundingClientRect();
+
+      stage.style.setProperty('--sx', `${event.clientX - box.left}px`);
+      stage.style.setProperty('--sy', `${event.clientY - box.top}px`);
+
+      if (!open) {
+        stage.style.setProperty('--sr', `${ink}px`);
+        open = true;
+      }
+    });
+
+    stage.addEventListener('pointerleave', close);
+    fine.addEventListener('change', close);
+  }
+
+  // --- Self-writing note (efficient recursive setTimeout) ---
+  const typeTarget = hero.querySelector<HTMLElement>('[data-ah-type]');
+  const countTarget = hero.querySelector<HTMLElement>('[data-ah-count]');
+  const messages: string[] = JSON.parse(hero.dataset.notes ?? '[]');
+
+  if (typeTarget && messages.length > 0) {
+    const pad = (v: number) => String(v).padStart(2, '0');
+
+    if (reduce.matches) {
+      typeTarget.textContent = messages[0];
+    } else {
+      let index = 0;
+      let typed = 0;
+      let erasing = false;
+
+      const tick = () => {
+        const message = messages[index];
+
+        if (!erasing) {
+          typed += 1;
+          typeTarget.textContent = message.slice(0, typed);
+
+          if (typed === message.length) {
+            window.setTimeout(() => { erasing = true; tick(); }, 2200);
+            return;
+          }
+          window.setTimeout(tick, /[,.]/.test(message[typed - 1] ?? '') ? 200 : 36);
+          return;
+        }
+
+        typed -= 1;
+        typeTarget.textContent = message.slice(0, Math.max(typed, 0));
+
+        if (typed <= 0) {
+          erasing = false;
+          index = (index + 1) % messages.length;
+          if (countTarget) countTarget.textContent = `${pad(index + 1)} / ${pad(messages.length)}`;
+          window.setTimeout(tick, 400);
+          return;
+        }
+
+        window.setTimeout(tick, 16);
+      };
+
+      window.setTimeout(tick, 1800);
+    }
+  }
+
+  // --- Case-study deck: simplified rotation ---
+  const deckEl = hero.querySelector<HTMLElement>('[data-ah-deck]');
+  if (deckEl) {
+    const cards = [...deckEl.querySelectorAll<HTMLElement>('[data-ah-card]')];
+    if (cards.length < 2) return;
+
+    let order = cards.map((_, i) => i);
+    let hold = false;
+    let timer: number | null = null;
+
+    const place = () => {
+      cards.forEach((card, i) => {
+        const pos = order.indexOf(i);
+        const onTop = pos === 0;
+        card.dataset.pos = String(pos);
+        card.tabIndex = onTop ? 0 : -1;
+        if (onTop) card.removeAttribute('aria-hidden');
+        else card.setAttribute('aria-hidden', 'true');
+      });
+    };
+
+    const advance = () => {
+      if (hold) return;
+      order = [...order.slice(1), order[0]];
+      place();
+    };
+
+    const start = () => {
+      if (!reduce.matches) {
+        timer = window.setInterval(advance, 6000);
+      }
+    };
+
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+    };
+
+    deckEl.classList.add('is-live');
+    place();
+
+    deckEl.addEventListener('pointerenter', () => { hold = true; });
+    deckEl.addEventListener('pointerleave', () => { hold = false; });
+    deckEl.addEventListener('focusin', () => { hold = true; });
+    deckEl.addEventListener('focusout', () => { hold = false; });
+    window.addEventListener('pagehide', stop);
+
+    start();
+  }
+
+  })();
+</script>

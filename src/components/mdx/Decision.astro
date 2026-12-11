@@ -1,0 +1,18 @@
+---
+interface Props {
+  n: string;
+  title: string;
+  tradeoff: string;
+}
+
+const { n, title, tradeoff } = Astro.props;
+---
+
+<aside class="decision">
+  <p class="mono decision__n">Decision {n}</p>
+  <h3 class="decision__title">{title}</h3>
+  <div class="decision__body">
+    <slot />
+  </div>
+  <p class="mono decision__tradeoff"><b>Trade-off</b> — {tradeoff}</p>
+</aside>

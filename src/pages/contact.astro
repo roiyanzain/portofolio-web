@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Email, social links and CV requests — UI/UX designer in Malang, Indonesia."
+>
+  <section class="pagehead">
+    <div class="shell">
+      <p class="mono">Contact — no form, just email</p>
+      <h1 class="pagehead__title">Say hi</h1>
+      <p class="pagehead__intro">
+        Got a project, a role, or a website that needs a second pair of eyes? Email is the fastest
+        way to reach me. English or Bahasa Indonesia, whichever you prefer.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec sec--contact">
+    <div class="shell">
+      <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <div class="contact__row">
+        <CopyEmail />
+        <ul class="contact__social">
+          {
+            site.socials.map((item) => (
+              <li>
+                <a class="link mono" href={item.href} target="_blank" rel="me noopener noreferrer">
+                  {item.label} ↗
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <p class="contact__note">
+        Prefer a PDF? Ask for the CV and it comes back with references and certificates. Full
+        process archive on request too — it is too big to be useful as an attachment.
+      </p>
+      <p class="contact__note">
+        <a class="link mono" href="/resume/">Resume →</a>
+        <span aria-hidden="true"> · </span>
+        <a class="link mono" href="/work/">Selected work →</a>
+        <span aria-hidden="true"> · </span>
+        <a class="link mono" href="/about/">About →</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

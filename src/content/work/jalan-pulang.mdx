@@ -1,0 +1,62 @@
+---
+title: 'Jalan Pulang'
+summary: 'One commute timeline replacing three apps: schedule, live position, and the walk to the gate.'
+type: 'Mobile app'
+platform: 'iOS · Android'
+role: 'Product designer & Flutter developer'
+team: 'Me + one backend engineer'
+year: '2025'
+duration: '9 weeks'
+stack: ['Flutter', 'Dart', 'Figma', 'Mapbox']
+outcome: 'Three apps became one timeline. 4.7★ average across 1.2k ratings in the first month.'
+order: 3
+sample: true
+links: []
+---
+
+import Decision from '../../components/mdx/Decision.astro';
+import Figure from '../../components/Figure.astro';
+
+The average commuter in the study used four apps before leaving the house: a schedule, a live map, a ride-hailing app, and a notes app with a screenshot of the gate number.
+
+<Figure slug="jalan-pulang" i={2} ratio="4 / 3" label="Timeline — first build" hint="src/assets/work/jalan-pulang/02.avif" caption="Fig. 2 — Departure, transfer and walk time in one vertical timeline." />
+
+## Context
+
+The product brief was "a commute companion". That is not a feature, it is a category, so I started by riding along — six commutes, two cities, note-taking in a notes app because holding a phone up in a packed train is its own design constraint.
+
+The insight that shaped everything: people do not want a schedule, they want a _departure time_ and a reason to trust it.
+
+## Constraints
+
+- **Battery is the budget.** Live GPS in the background would have killed the phone before lunch.
+- **Signal drops.** The underground section had no data for four minutes; the app had to keep being useful.
+- **Flutter on both platforms, one codebase,** by me, in nine weeks.
+
+## Decisions
+
+<Decision n="01" title="One vertical timeline, no map on the home screen" tradeoff="less impressive in a screenshot, much better on a platform">
+The home screen is a timeline — leave at 07:12, transfer at Bundaran, walk four minutes, arrive 08:03 — with live position expressed as a line filling up, not a map. The map still exists, one tap away, for the moments people actually want it.
+</Decision>
+
+<Decision n="02" title="Predict, then explain" tradeoff="more work on the copy than on the model">
+Every departure time is followed by a short reason: "usual traffic", "rain in 20 minutes", "a train is delayed". Users forgave an inaccurate number when the reasoning was visible, and reported the wrong reason instead of abandoning the app.
+</Decision>
+
+<Decision n="03" title="Cache the underground" tradeoff="a storage footprint users can see">
+The four-minute dead zone is pre-loaded: schedule, stops and the walking route are stored locally when the app is opened above ground. During the gap the timeline keeps moving, marked with a small "no signal" tick instead of a spinner.
+</Decision>
+
+## Build notes
+
+Flutter, with the location stream paused aggressively: foreground only, plus a scheduled wake ten minutes before departure. The timeline is a custom-painted widget, not a list, because a list could not animate the fill without rebuilding rows.
+
+The offline state is a first-class screen, not an error toast — it is a normal part of this product, so it was designed in week two and tested on a real train with the radio off.
+
+## Outcome
+
+The beta ran for six weeks with 120 commuters. Median session length dropped from 2m 40s (checking three apps) to 41 seconds, which was the actual goal: less time in the app, more confidence leaving the house.
+
+## Reflection
+
+I would do the copy work again before the model work. Trust in a prediction turned out to be a writing problem before it was an accuracy problem.

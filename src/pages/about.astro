@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Figure from '../components/Figure.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import { site, chapters, skillGroups } from '../data/site';
+import { portraitImage } from '../lib/media';
+
+const portrait = portraitImage();
+const steps = [
+  {
+    num: '01',
+    title: 'Frame',
+    body: 'Find the decision the screen is actually asking for. Write it down in one sentence before drawing anything.',
+  },
+  {
+    num: '02',
+    title: 'Reduce',
+    body: 'Cut screens until the path is boring. Most of my best work in a project is stuff that is no longer there.',
+  },
+  {
+    num: '03',
+    title: 'Build',
+    body: 'Implement the front end myself, in the real framework, with the real data and the slow connection.',
+  },
+  {
+    num: '04',
+    title: 'Verify',
+    body: 'Six users, one week, two versions. Then measure the thing we said we would improve.',
+  },
+];
+---
+
+<BaseLayout title="About" description={site.description}>
+  <section class="aboutpage">
+    <div class="shell aboutpage__grid">
+      <div class="aboutpage__intro">
+        <p class="mono">About — the long version</p>
+        <h1 class="aboutpage__lede">Design that is easy to understand, and easy to act on.</h1>
+
+        <div class="aboutpage__copy">
+          <p>
+            I design visuals that don't just look captivating but communicate clearly and solve
+            real user problems.
+          </p>
+          <p>
+            With a hybrid foundation in creative design, digital marketing and informatics
+            engineering from Universitas Brawijaya, I bring a structured yet expressive approach to
+            every interface and visual asset I make. Campaigns, social storytelling, UI/UX
+            prototypes — the focus stays the same: align the look with what the audience actually
+            needs.
+          </p>
+          <p>
+            The engineering background is the practical half. I can read the codebase, understand
+            the constraints, and iterate on real user feedback instead of guesswork. Alongside
+            design I teach coding, which keeps me fluent in both languages.
+          </p>
+          <p>
+            Open to UI/UX design, visual and brand design, and social media creative roles.
+          </p>
+        </div>
+      </div>
+
+      <div class="aboutpage__portrait">
+        <Figure
+          src={portrait}
+          alt={`${site.fullName}, ${site.role}`}
+          ratio="4 / 5"
+          label="Portrait"
+          hint="src/assets/portrait.jpg"
+          caption={`${site.fullName} — ${site.location}`}
+          eager
+        />
+      </div>
+
+      <blockquote class="value">
+        Good design brings people together. It meets users where they are and makes ideas easy to
+        understand and act on — in a product, and in a campaign.
+      </blockquote>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">01</span>
+          <h2 class="block__title">Three acts</h2>
+        </div>
+        <div class="steps steps--3">
+          {
+            chapters.map((chapter) => (
+              <div class="step">
+                <span class="mono">{chapter.num}</span>
+                <h3>{chapter.title}</h3>
+                <p>{chapter.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">02</span>
+          <h2 class="block__title">How I work</h2>
+        </div>
+        <div class="steps">
+          {
+            steps.map((step) => (
+              <div class="step">
+                <span class="mono">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">03</span>
+          <h2 class="block__title">Teaching</h2>
+        </div>
+        <div class="block__copy">
+          <p>
+            I teach coding — beginner classes, mostly web. Explaining a flexbox layout to someone
+            who has never opened an editor is a different skill from designing the layout, and it
+            made me better at both: shorter explanations, clearer labels, fewer assumptions about
+            what "obvious" means.
+          </p>
+          <p>
+            It is also why the handoff documents I write tend to survive contact with an engineer.
+            The job is translation, and I have had a lot of practice.
+          </p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">04</span>
+          <h2 class="block__title">Toolbox</h2>
+        </div>
+        <div class="tools">
+          {
+            skillGroups.map((column) => (
+              <div class="tools__col">
+                <p class="mono">{column.label}</p>
+                <ul>
+                  {column.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="aboutpage__cta">
+        <p class="mono">CV, references and process archive on request</p>
+        <div class="contact__row">
+          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          <CopyEmail />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

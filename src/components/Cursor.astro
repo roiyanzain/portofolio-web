@@ -1,0 +1,39 @@
+---
+// Two-state custom cursor: a lime ring inside the hero, an arrow everywhere else.
+// Only enabled on devices with a real hover pointer; touch keeps the native behaviour.
+---
+
+<div class="cur" data-cur data-mode="page" aria-hidden="true">
+  <span class="cur__ring"></span>
+  <svg class="cur__arrow" viewBox="0 0 24 24" focusable="false">
+    <path d="M4 2.6 21 10.4 13 13.1 10.7 21.4Z"></path>
+  </svg>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const cursor = document.querySelector<HTMLElement>('[data-cur]');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  if (cursor && fine.matches) {
+    root.classList.add('has-cur');
+
+    const move = (event: PointerEvent) => {
+      // Pointer events are already coalesced to one per frame, so write straight to the vars.
+      cursor.style.setProperty('--cx', `${event.clientX}px`);
+      cursor.style.setProperty('--cy', `${event.clientY}px`);
+
+      const target = event.target instanceof Element ? event.target : null;
+      const mode = target?.closest('.ah, .ah__splash') ? 'hero' : 'page';
+      if (cursor.dataset.mode !== mode) cursor.dataset.mode = mode;
+      cursor.classList.toggle('is-link', Boolean(target?.closest('a, button')));
+      cursor.classList.add('is-on');
+    };
+
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', () => cursor.classList.add('is-down'));
+    window.addEventListener('pointerup', () => cursor.classList.remove('is-down'));
+    document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
+    window.addEventListener('blur', () => cursor.classList.remove('is-on'));
+  }
+</script>

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import { site, experience, education, recognition, skillGroups } from '../data/site';
+
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent('CV request')}`;
+---
+
+<BaseLayout
+  title="Resume"
+  description="Experience, education and recognition — UI/UX designer with a creative and engineering background."
+>
+  <section class="pagehead">
+    <div class="shell">
+      <p class="mono">Resume — the short record</p>
+      <h1 class="pagehead__title">Resume</h1>
+      <p class="pagehead__intro">
+        UI/UX designer with a creative and engineering background. The PDF has dates, references and
+        certificates; the rest of it is below.
+      </p>
+      <div class="pagehead__actions">
+        <a class="cta" href={mailto}>Request the PDF <span aria-hidden="true">→</span></a>
+        <CopyEmail />
+        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aboutpage">
+    <div class="shell aboutpage__grid">
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">01</span>
+          <h2 class="block__title">Experience</h2>
+        </div>
+        <div class="cv">
+          {
+            experience.map((job) => (
+              <div class="cv__row">
+                <div>
+                  <h3 class="cv__role">{job.role}</h3>
+                  {job.place && <p class="mono cv__place">{job.place}</p>}
+                </div>
+                <p class="cv__note">{job.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">02</span>
+          <h2 class="block__title">Education &amp; recognition</h2>
+        </div>
+        <div class="cv">
+          <div class="cv__row">
+            <div>
+              <h3 class="cv__role">{education.degree}</h3>
+              <p class="mono cv__place">{education.place}</p>
+            </div>
+            <p class="cv__note">{education.body}</p>
+          </div>
+          {
+            recognition.map((item) => (
+              <div class="cv__row">
+                <div>
+                  <h3 class="cv__role">{item.title}</h3>
+                  <p class="mono cv__place">{item.place}</p>
+                </div>
+                <p class="cv__note">{item.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="mono">03</span>
+          <h2 class="block__title">Skills</h2>
+        </div>
+        <div class="tools">
+          {
+            skillGroups.map((column) => (
+              <div class="tools__col">
+                <p class="mono">{column.label}</p>
+                <ul>
+                  {column.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="aboutpage__cta">
+        <p class="mono">Ask for the PDF — dates, references, certificates</p>
+        <div class="contact__row">
+          <a class="link" href={mailto}>Request the PDF</a>
+          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

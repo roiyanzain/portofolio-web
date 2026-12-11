@@ -1,0 +1,61 @@
+---
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const isWork = path === '/work' || path === '/work/';
+const isAbout = path === '/about' || path === '/about/';
+const isResume = path === '/resume' || path === '/resume/';
+const isContact = path === '/contact' || path === '/contact/';
+---
+
+<header class="topbar" data-topbar>
+  <div class="topbar__pill">
+    <a class="wordmark" href="/" aria-label={`${site.fullName} — home`}>
+      {site.name}<span class="wordmark__dot">.</span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="/work/" aria-current={isWork ? 'page' : undefined}>Work</a>
+      <a href="/about/" aria-current={isAbout ? 'page' : undefined}>About</a>
+      <a href="/resume/" aria-current={isResume ? 'page' : undefined}>Resume</a>
+      <a href="/contact/" aria-current={isContact ? 'page' : undefined}>Contact</a>
+    </nav>
+
+    <p class="mono topbar__clock">
+      <span class="topbar__pulse" aria-hidden="true"></span>
+      <span class="topbar__city">Jakarta</span>
+      <time data-clock datetime="">--:--:--</time>
+      <span class="topbar__tz">GMT+7</span>
+    </p>
+  </div>
+</header>
+
+<script>
+  const bar = document.querySelector('[data-topbar]');
+  if (bar) {
+    const onScroll = () => bar.classList.toggle('is-stuck', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+  if (clock) {
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+
+    const tick = () => {
+      const now = new Date();
+      clock.textContent = time.format(now);
+      clock.dateTime = now.toISOString();
+    };
+
+    tick();
+    window.setInterval(tick, 1000);
+  }
+
+</script>

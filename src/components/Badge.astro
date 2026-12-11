@@ -1,0 +1,40 @@
+---
+interface Props {
+  text?: string;
+  class?: string;
+  size?: number;
+  speed?: number;
+  core?: string;
+}
+
+const {
+  text = 'OPEN TO WORK ✦ UI/UX DESIGNER ✦ MALANG ✦ ',
+  class: klass = '',
+  size = 104,
+  speed = 22,
+  core = '✦',
+} = Astro.props;
+
+const pathId = `badge-path-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span
+  class={`badge ${klass}`}
+  style={`--badge-size:${size}px;--badge-speed:${speed}s`}
+  aria-hidden="true"
+>
+  <svg class="badge__ring" viewBox="0 0 100 100" focusable="false">
+    <defs>
+      <path
+        id={pathId}
+        d="M50 50 m -37 0 a 37 37 0 1 1 74 0 a 37 37 0 1 1 -74 0"
+        fill="none"></path>
+    </defs>
+    <text>
+      <textPath href={`#${pathId}`} startOffset="0" textLength="230" lengthAdjust="spacing">
+        {text}
+      </textPath>
+    </text>
+  </svg>
+  <span class="badge__core">{core}</span>
+</span>

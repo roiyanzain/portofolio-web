@@ -1,0 +1,29 @@
+---
+interface Props {
+  items: [string, string][];
+  caption?: string;
+  head?: [string, string];
+}
+
+const { items, caption, head = ['Property', 'As shipped'] } = Astro.props;
+---
+
+<table class="spec">
+  {caption && <caption>{caption}</caption>}
+  <thead>
+    <tr>
+      <th scope="col">{head[0]}</th>
+      <th scope="col">{head[1]}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      items.map(([label, value]) => (
+        <tr>
+          <th scope="row">{label}</th>
+          <td>{value}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

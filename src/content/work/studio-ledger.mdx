@@ -1,0 +1,60 @@
+---
+title: 'Studio Ledger'
+summary: 'Booking and invoicing for photographers who were running a business from their camera roll.'
+type: 'SaaS tool'
+platform: 'Web app'
+role: 'Designer & front-end'
+team: 'Me + two engineers'
+year: '2024'
+duration: '11 weeks'
+stack: ['Next.js', 'TypeScript', 'Postgres', 'Figma']
+outcome: 'Invoice drafting went from nine minutes to ninety seconds in usability tests with six photographers.'
+order: 4
+sample: true
+links: []
+---
+
+import Decision from '../../components/mdx/Decision.astro';
+import Figure from '../../components/Figure.astro';
+
+The brief said "invoicing software". Three interviews in, it was clear nobody had an invoicing problem. They had a _memory_ problem: which shoot, which rate, which client still owes what.
+
+<Figure slug="studio-ledger" i={2} ratio="16 / 10" label="Invoice draft — review state" hint="src/assets/work/studio-ledger/02.avif" caption="Fig. 2 — The draft screen: three editable lines, no empty form." />
+
+## Context
+
+Photographers were invoicing in a document template, in a folder, named after the client — except when it was named after the shoot. Half the workflow was remembering where the file was. The real product was a ledger of shoots and money, with invoices as an output.
+
+## Constraints
+
+- **Existing data is in spreadsheets.** Import had to be forgiving, not clean.
+- **Tax rules differ per region.** The template engine needed to be configurable without code.
+- **Two engineers, eleven weeks,** with the design changing under them as we learned.
+
+## Decisions
+
+<Decision n="01" title="Start from the shoot, not the invoice" tradeoff="a longer first-run setup for the user">
+Every invoice is generated from a shoot record that already knows the client, the date, the rate and the deliverables. The invoice screen opens with a finished draft, not an empty form. Nothing to remember, only something to check.
+</Decision>
+
+<Decision n="02" title="A draft you can argue with" tradeoff="more states than a simple form">
+The generated draft is fully editable and keeps a visible diff against the shoot record: if the number differs from the agreed rate, the line is marked in the margin with a short reason. It caught our own test data's mistakes twice.
+</Decision>
+
+<Decision n="03" title="Spreadsheet import before onboarding" tradeoff="a scruffy first-run experience">
+Rather than a polished empty state, new users drop their existing spreadsheet first. We map columns in a single screen with a live preview. It is the least beautiful screen in the product and the one that made retention work.
+</Decision>
+
+## Build notes
+
+Next.js with server actions for the money-adjacent writes, Postgres with a strict schema and an append-only invoice history. PDF generation runs on the server from the same template data the UI previews, so what you check is what the client receives.
+
+The hardest engineering problem was not invoices. It was time zones and payment terms interacting: a due date is a date, not a moment, and treating it as a moment produced off-by-one-day bugs in three regions.
+
+## Outcome
+
+In moderated tests with six photographers, the time to produce a correct invoice went from about nine minutes to ninety seconds, mostly by removing the search for the last file. Import, not onboarding, is now the first thing we measure.
+
+## Reflection
+
+The feature people ask for is rarely the problem they have. The feature was invoicing; the problem was never having to remember again.

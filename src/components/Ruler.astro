@@ -1,0 +1,61 @@
+---
+// Fixed ruler on the right edge: graduations, a lime marker that follows the scroll,
+// and a percentage readout. Click or drag anywhere on it to jump.
+---
+
+<div class="ruler" data-ruler aria-hidden="true">
+  <div class="ruler__ticks"></div>
+  <span class="ruler__marker" data-ruler-marker>
+    <span class="ruler__pct" data-ruler-pct>000%</span>
+  </span>
+</div>
+
+<script>
+  const ruler = document.querySelector<HTMLElement>('[data-ruler]');
+  const marker = ruler?.querySelector<HTMLElement>('[data-ruler-marker]');
+  const pct = ruler?.querySelector<HTMLElement>('[data-ruler-pct]');
+
+  if (ruler && marker && pct && window.matchMedia('(min-width: 900px)').matches) {
+    const paint = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const height = ruler.clientHeight;
+      const y = progress * (height - 2);
+      marker.style.transform = `translate3d(0, ${y}px, 0)`;
+      // Keep the readout on screen at 0% and 100% instead of clipping it.
+      pct.style.top = `${Math.min(Math.max(y, 8), height - 8) - y}px`;
+      pct.textContent = `${String(Math.round(progress * 100)).padStart(3, '0')}%`;
+    };
+
+    window.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+
+    let dragging = false;
+
+    const seek = (clientY: number) => {
+      const box = ruler.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientY - box.top) / box.height));
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: ratio * max, behavior: 'instant' });
+    };
+
+    ruler.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      ruler.setPointerCapture(event.pointerId);
+      seek(event.clientY);
+    });
+
+    ruler.addEventListener('pointermove', (event) => {
+      if (dragging) seek(event.clientY);
+    });
+
+    const stop = () => {
+      dragging = false;
+    };
+
+    ruler.addEventListener('pointerup', stop);
+    ruler.addEventListener('pointercancel', stop);
+  }
+</script>

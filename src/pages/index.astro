@@ -1,0 +1,229 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import Badge from '../components/Badge.astro';
+import { site, capabilities, highlights } from '../data/site';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const featured = work.slice(0, 3);
+const variants = ['lead', 'side', 'indent'] as const;
+const total = String(work.length).padStart(2, '0');
+const band = ['Design', 'Research', 'Visual', 'Build', 'Teach', 'Ship'];
+---
+
+<BaseLayout>
+  <Hero />
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip__track">
+      {
+        [0, 1, 2, 3].map(() => (
+          <div class="strip__row">
+            {[...band, ...band].map((word) => (
+              <>
+                <span>{word}</span>
+                <span class="strip__star">✦</span>
+              </>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="sec" id="work">
+    <div class="shell">
+      <SectionHead num="01" title="Selected work" note={`${total} projects · 2024–26`} />
+      <div class="workgrid">
+        {featured.map((entry, index) => <ProjectCard entry={entry} variant={variants[index]} />)}
+        <aside class="worknote">
+          <p class="mono">Method</p>
+          <p>
+            Every entry follows the same shape: the problem, the constraints, the decision I
+            actually made, and what shipped. Sketches and dead ends included, not just the final
+            screen.
+          </p>
+          <p class="mono worknote__foot">
+            † Sample case studies — the structure is final, the projects are being replaced with
+            real work.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="highlights">
+    <Badge class="badge--gap-r" text="OPEN TO WORK ✦ UI/UX DESIGNER ✦ " />
+    <div class="shell">
+      <SectionHead num="02" title="Highlights" note="Work that left the studio" />
+      <div class="highlights">
+        {
+          highlights.map((item) => (
+            <article class="hl">
+              <p class="hl__value">
+                {item.value}
+                <span class="mono hl__unit">{item.unit}</span>
+              </p>
+              <h3 class="hl__title">{item.title}</h3>
+              <p class="hl__body">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="capabilities">
+    <div class="shell">
+      <SectionHead num="03" title="What I actually do" note="Design, visual, build" />
+      <table class="caps">
+        <thead>
+          <tr>
+            {
+              capabilities.map((column) => (
+                <th scope="col">
+                  <span class="mono">{column.num} / {column.label}</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            {
+              capabilities.map((column) => (
+                <td>
+                  <p class="mono caps__label">{column.num} / {column.label}</p>
+                  <ul>
+                    {column.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="index">
+    <Badge
+      class="badge--gap-l"
+      text="DESIGN ✦ BUILD ✦ TEACH ✦ SHIP ✦ "
+      size={92}
+      speed={26}
+      core="→"
+    />
+    <div class="shell">
+      <SectionHead num="04" title="Index" note="Everything, by year" />
+      <table class="idx">
+        <thead>
+          <tr>
+            <th scope="col">№</th>
+            <th scope="col">Project</th>
+            <th scope="col" class="hide-md">Type</th>
+            <th scope="col" class="hide-sm">Platform</th>
+            <th scope="col" class="idx__year">Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            work.map((entry, index) => (
+              <tr>
+                <td>{String(index + 1).padStart(2, '0')}</td>
+                <td>
+                  <a class="idx__name" href={`/work/${entry.id}/`}>
+                    {entry.data.title}
+                  </a>
+                  {entry.data.sample && <span class="idx__dagger" aria-hidden="true">†</span>}
+                </td>
+                <td class="hide-md">{entry.data.type}</td>
+                <td class="hide-sm">{entry.data.platform}</td>
+                <td class="idx__year">{entry.data.year}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="idx__foot mono"><a class="link" href="/work/">Full index with summaries →</a></p>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="shell">
+      <SectionHead num="05" title="About" note="The short version" />
+      <div class="about-grid">
+        <div class="about-copy">
+          <p class="lede">A UI/UX designer who kept the engineering half of the job.</p>
+          <p>
+            My work sits between design and development: research, flows and visual language on one
+            side; markup, components and build constraints on the other. That means fewer screens
+            get drawn that cannot be built, and fewer things get built that nobody needed.
+          </p>
+        </div>
+        <dl class="about-facts">
+          <div>
+            <dt class="mono">Based</dt>
+            <dd>{site.location} — GMT+7</dd>
+          </div>
+          <div>
+            <dt class="mono">Focus</dt>
+            <dd>UI/UX, visual &amp; brand, design systems</dd>
+          </div>
+          <div>
+            <dt class="mono">Toolbox</dt>
+            <dd>Figma, Illustrator, Photoshop, HTML &amp; CSS</dd>
+          </div>
+          <div>
+            <dt class="mono">Open to</dt>
+            <dd>UI/UX, product, brand roles</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="about-more">
+        <a class="link" href="/about/">The longer story →</a>
+        <span aria-hidden="true"> · </span>
+        <a class="link" href="/resume/">Resume →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sec sec--contact" id="contact">
+    <Badge
+      class="badge--gap-r"
+      text="MALANG ✦ GMT+7 ✦ AVAILABLE ✦ "
+      size={112}
+      speed={30}
+    />
+    <div class="shell">
+      <SectionHead num="06" title="Contact" note="Replies within a day" />
+      <div class="contact">
+        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <div class="contact__row">
+          <CopyEmail />
+          <ul class="contact__social">
+            {
+              site.socials.map((item) => (
+                <li>
+                  <a class="link mono" href={item.href} target="_blank" rel="me noopener noreferrer">
+                    {item.label} ↗
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <p class="contact__note">
+          Want the PDF CV, references or the process archive? Ask in the email — they go out with
+          the reply. English or Bahasa Indonesia, whichever you prefer.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

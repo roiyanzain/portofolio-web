@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Figure from './Figure.astro';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  variant?: 'lead' | 'side' | 'indent';
+}
+
+const { entry, variant = 'lead' } = Astro.props;
+const project = entry.data;
+---
+
+<article class:list={['proj', `proj--${variant}`]}>
+  <a class="proj__link" href={`/work/${entry.id}/`}>
+    <Figure
+      slug={entry.id}
+      i={1}
+      alt={`${project.title} — ${project.type}`}
+      ratio={variant === 'lead' ? '16 / 10' : '4 / 3'}
+      label={project.title}
+    />
+    <div class="proj__body">
+      <div class="proj__head">
+        <h3 class="proj__title">
+          {project.title}{project.sample && <span class="proj__dagger" aria-hidden="true">†</span>}
+        </h3>
+        <span class="mono proj__year">{project.year}</span>
+      </div>
+      <p class="proj__outcome">{project.outcome}</p>
+      <p class="mono proj__meta">
+        <span>{project.type} — {project.platform}</span>
+        <span class="proj__go" aria-hidden="true">→</span>
+      </p>
+    </div>
+  </a>
+</article>

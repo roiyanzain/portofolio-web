@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/Badge.astro';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const total = String(work.length).padStart(2, '0');
+---
+
+<BaseLayout title="Work" description="Case studies: mobile and web products, design systems, and the builds behind them.">
+  <section class="pagehead">
+    <div class="shell">
+      <p class="mono">Index — {total} projects, 2024 / 2026</p>
+      <h1 class="pagehead__title">Work</h1>
+      <p class="pagehead__intro">
+        UI/UX is the main thread — research, flows, prototypes — with visual and build work around
+        it. Each entry opens into the problem, the constraints, the decisions I actually made, and
+        what shipped.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <Badge class="badge--gap-r" text="CASE STUDIES ✦ 2024–26 ✦ " size={96} speed={24} />
+    <div class="shell">
+      <table class="idx">
+        <thead>
+          <tr>
+            <th scope="col">№</th>
+            <th scope="col">Project</th>
+            <th scope="col" class="hide-md">Type</th>
+            <th scope="col" class="hide-sm">Platform</th>
+            <th scope="col" class="idx__year">Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            work.map((entry, index) => (
+              <tr>
+                <td>{String(index + 1).padStart(2, '0')}</td>
+                <td>
+                  <a class="idx__name" href={`/work/${entry.id}/`}>
+                    {entry.data.title}
+                  </a>
+                  {entry.data.sample && <span class="idx__dagger" aria-hidden="true">†</span>}
+                  <span class="idx__summary">{entry.data.summary}</span>
+                </td>
+                <td class="hide-md">{entry.data.type}</td>
+                <td class="hide-sm">{entry.data.platform}</td>
+                <td class="idx__year">{entry.data.year}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="idx__foot mono">
+        † Sample case studies — the structure is final, the projects are being replaced with real
+        work as the archive is written up.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

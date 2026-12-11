@@ -1,0 +1,35 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="copy">
+  <button class="btn" type="button" data-copy={site.email} aria-describedby="copy-status">
+    <span data-copy-label>Copy email</span>
+  </button>
+  <span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.querySelector('[data-copy-label]');
+    const status = document.getElementById('copy-status');
+    const original = label?.textContent ?? 'Copy email';
+
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copy ?? '';
+
+      try {
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = `Email address ${email} copied to clipboard.`;
+      } catch {
+        if (label) label.textContent = 'Press ⌘C';
+        if (status) status.textContent = 'Could not copy automatically — select the address instead.';
+      }
+
+      window.setTimeout(() => {
+        if (label) label.textContent = original;
+      }, 2200);
+    });
+  });
+</script>
